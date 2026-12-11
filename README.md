@@ -2,6 +2,10 @@
 
 Öğrencilerin kiralık ev ilanlarını incelemesine, potansiyel ev arkadaşlarıyla beklentilerini karşılaştırmasına ve ev giderlerini hesaplamasına yardımcı olan Türkçe, statik bir uygulama.
 
+[Tarayıcıda kullan](https://oguzhankaygin.github.io/ogrenci-ev-rehberi/)
+
+Telefonda tarayıcı menüsündeki **Ana ekrana ekle** (iPhone’da Paylaş → Ana Ekrana Ekle) seçeneğiyle uygulama gibi açabilirsin; bir kez açıldıktan sonra internetsiz de çalışır. İlan metni, anket cevapları ve giderler tarayıcıdan çıkmaz.
+
 ## Kullanım
 
 1. **İlan kontrolü:** İlanı yapıştır veya iki temsilî ilandan birini yükle. Bölge ortalamasını biliyorsan TL cinsinden gir. Alanları, kısa kanıtları ve dikkat işaretlerini incele. Eksik bilgi sorularını kopyalayabilir ve evi gezerken kontrol listesini kullanabilirsin.
@@ -26,3 +30,4 @@
 - Test için Node.js 22 ile `npm test` çalıştır. Sözdizimi için `find docs tests -name '*.js' -exec node --check {} \;` çalıştır.
 - Yayınlanan uygulama dosyaları değiştiğinde `docs/sw.js` içindeki önbellek sürümünü ve gerektiğinde dosya listesini güncelle.
 - Lisans MIT, Orkestra katkıcıları.
+- İsteğe bağlı: şehir/mahalle bazında doğrulanmış kira ortalaması kaynağı (şu an öğrenci kendisi giriyor) ve dikkat işaretleri ile güvenli kiralama listesinin bir hukukçu ya da tüketici derneği tarafından gözden geçirilmesi. Dikkat işaretleri kesin hüküm değildir; yasal bilgi yalnızca TBK m.342 (depozito üç aylık kirayı aşamaz).
