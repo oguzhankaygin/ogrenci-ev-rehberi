@@ -31,8 +31,8 @@ test('manifest, PNG boyutları ve servis çalışanı gerçek dosya ağacıyla t
       addEventListener: (ad, dinleyici) => { olaylar[ad] = dinleyici; },
     },
     caches: {
-      open: async ad => { assert.equal(ad, 'ogrenci-ev-rehberi-v1'); return onbellek; },
-      keys: async () => ['ogrenci-ev-rehberi-eski', 'ogrenci-ev-rehberi-v1', 'baska'],
+      open: async ad => { assert.equal(ad, 'ogrenci-ev-rehberi-v2'); return onbellek; },
+      keys: async () => ['ogrenci-ev-rehberi-eski', 'ogrenci-ev-rehberi-v2', 'baska'],
       delete: async ad => silinenler.push(ad),
     },
     fetch() { assert.fail('Önbellekteki sayfa ağ isteği gerektirmez.'); },

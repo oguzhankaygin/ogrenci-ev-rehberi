@@ -1,5 +1,5 @@
 const UYGULAMA = 'ogrenci-ev-rehberi-';
-const ONBELLEK = 'ogrenci-ev-rehberi-v1';
+const ONBELLEK = 'ogrenci-ev-rehberi-v2';
 const DOSYALAR = [
   './index.html', './stil.css', './app.js', './manifest.webmanifest', './sw.js',
   './ikon.svg', './ikon-192.png', './ikon-512.png',

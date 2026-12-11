@@ -290,7 +290,7 @@ $('uyum-form').addEventListener('submit', olay => {
   if (!karsi) { durum('Geçerli bir uyum kodu veya paylaşım bağlantısı girin.'); $('karsi-kod').focus(); return; }
   const deger = uyumKarsilastir(veri.cevaplar, karsi);
   const sonuc = $('uyum-sonuc');
-  const fark = m => `${m.baslik} · Sen: ${m.a} · Karşı taraf: ${m.b} · ${onemler[m.onem]}`;
+  const fark = m => `${m.baslik} · Sen: ${m.a} · Karşı taraf: ${m.b} · ${onemler[m.onem]}${m.yakin ? ' · Yakın tercih' : ''}`;
   sonuc.replaceChildren(eleman('h3', `Ağırlıklı uyum %${deger.yuzde}`));
   if (deger.kesinKuralCatismalari.length) {
     const baslik = eleman('h3', 'Kesin kural çatışmaları');

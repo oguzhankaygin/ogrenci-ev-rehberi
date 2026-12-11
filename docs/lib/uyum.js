@@ -16,6 +16,19 @@ export const sorular = [
   ['iletisim', 'Sorun çıktığında iletişim', 'Yüz yüze konuşalım', 'Önce mesajlaşalım', 'Düzenli ev toplantısı yapalım'],
 ].map(([id, baslik, ...secenekler]) => ({ id, baslik, secenekler }));
 export const onemler = ['Az', 'Orta', 'Çok', 'Kesin kural'];
+// Seçenek sırası paylaşım kodunun parçası olduğu için değişmez; kısmi uyum bilgisi ayrı tutulur.
+// esnek: "birlikte belirleyelim" türü cevap, her tercihle konuşularak uzlaşabilir.
+// sirali: seçenekler bir ölçek; komşu seçenekler yakın sayılır.
+const kismi = {
+  uyku: { esnek: 2 }, sessizlik: { esnek: 2 }, temizlik: { sirali: true }, misafir: { esnek: 1 },
+  sigara: { sirali: true }, hayvan: { esnek: 1 }, ders: { esnek: 2 }, alisveris: { sirali: true },
+  butce: { sirali: true }, isitma: { esnek: 2 }, mutfak: { sirali: true }, gurultu: { esnek: 2 },
+};
+export function soruPuani(id, x, y) {
+  if (x === y) return 1;
+  const { esnek, sirali } = kismi[id] ?? {};
+  return x === esnek || y === esnek || (sirali && Math.abs(x - y) === 1) ? 0.5 : 0;
+}
 
 function gecerli(cevaplar) {
   return cevaplar && sorular.every(({ id, secenekler }) => {
@@ -50,13 +63,15 @@ export function uyumKarsilastir(a, b) {
   if (!gecerli(a) || !gecerli(b)) throw new Error('Karşılaştırma için iki tam anket gerekir.');
   const maddeler = sorular.map(({ id, baslik, secenekler }) => ({
     id, baslik, a: secenekler[a[id].secim], b: secenekler[b[id].secim],
-    uyum: a[id].secim === b[id].secim, onem: Math.max(a[id].onem, b[id].onem),
-  }));
+    puan: soruPuani(id, a[id].secim, b[id].secim), onem: Math.max(a[id].onem, b[id].onem),
+  })).map(m => ({ ...m, uyum: m.puan === 1, yakin: m.puan === 0.5 }));
   const tamUyumlar = maddeler.filter(m => m.uyum);
-  const konusulacaklar = maddeler.filter(m => !m.uyum).sort((a, b) => b.onem - a.onem);
-  const agirlik = maddeler => maddeler.reduce((toplam, m) => toplam + [1, 2, 3, 5][m.onem], 0);
-  return { yuzde: Math.round(100 * agirlik(tamUyumlar) / agirlik(maddeler)),
-    tamUyumlar, konusulacaklar, kesinKuralCatismalari: konusulacaklar.filter(m => m.onem === 3) };
+  // Önce kesin çatışmalar, sonra yakın tercihler; her grup kendi içinde önem sırasıyla.
+  const konusulacaklar = maddeler.filter(m => !m.uyum).sort((a, b) => a.puan - b.puan || b.onem - a.onem);
+  const agirlik = m => [1, 2, 3, 5][m.onem];
+  const toplam = maddeler.reduce((t, m) => t + agirlik(m), 0);
+  return { yuzde: Math.round(100 * maddeler.reduce((t, m) => t + m.puan * agirlik(m), 0) / toplam),
+    tamUyumlar, konusulacaklar, kesinKuralCatismalari: konusulacaklar.filter(m => m.onem === 3 && m.puan === 0) };
 }
 
 export function evAnlasmasi(a, b, adlar = []) {
