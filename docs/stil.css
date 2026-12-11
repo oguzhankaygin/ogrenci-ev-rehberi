@@ -1,0 +1,126 @@
+:root {
+  color-scheme: light;
+  --zemin: #f6f4ec;
+  --yuzey: #fffdf7;
+  --metin: #172d27;
+  --ikincil: #415850;
+  --kenar: #adbbb0;
+  --kontrol-kenar: #687e70;
+  --vurgu: #145041;
+  --ters: #fffdf7;
+  --vurgulu-zemin: #e5efdf;
+  --odak: #aa4a13;
+  --uyari: #8a330f;
+}
+:root[data-tema="koyu"] {
+  color-scheme: dark;
+  --zemin: #151e1a;
+  --yuzey: #202d26;
+  --metin: #f4f6ec;
+  --ikincil: #c1d1c3;
+  --kenar: #788f80;
+  --kontrol-kenar: #90a699;
+  --vurgu: #bce8cc;
+  --ters: #142920;
+  --vurgulu-zemin: #294137;
+  --odak: #ffc183;
+  --uyari: #ffc183;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema]) {
+    color-scheme: dark;
+    --zemin: #151e1a;
+    --yuzey: #202d26;
+    --metin: #f4f6ec;
+    --ikincil: #c1d1c3;
+    --kenar: #788f80;
+    --kontrol-kenar: #90a699;
+    --vurgu: #bce8cc;
+    --ters: #142920;
+    --vurgulu-zemin: #294137;
+    --odak: #ffc183;
+    --uyari: #ffc183;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; font: 1rem/1.55 system-ui, sans-serif; color: var(--metin); background: var(--zemin); overflow-wrap: anywhere; }
+.cerceve { width: min(100% - 2rem, 72rem); margin-inline: auto; }
+.ust { border-bottom: 1px solid var(--kenar); background: var(--yuzey); }
+.ust-ic, .marka, .tema, .alt { display: flex; align-items: center; gap: .7rem; }
+.ust-ic { justify-content: space-between; padding-block: .8rem; }
+.marka { font-weight: 750; line-height: 1.2; }
+.tema { font-size: .875rem; }
+.giris { padding-block: clamp(1.8rem, 5vw, 4rem) 1.5rem; animation: giris .35s ease-out both; }
+@keyframes giris { from { opacity: 0; transform: translateY(5px); } }
+h1, h2, h3, p { margin: 0 0 .65rem; }
+h1 { font: 700 clamp(2.05rem, 6vw, 4.55rem)/1.04 Georgia, serif; letter-spacing: -.035em; }
+h2 { font: 700 clamp(1.6rem, 4vw, 2.45rem)/1.15 Georgia, serif; }
+h3 { font-size: 1.2rem; line-height: 1.25; }
+.giris p, .bolum-baslik p, .ikincil, .alt { color: var(--ikincil); }
+.giris p { font-size: 1.08rem; max-width: 48rem; }
+nav { display: flex; gap: .35rem; flex-wrap: wrap; padding-bottom: .7rem; border-bottom: 1px solid var(--kenar); }
+a { color: var(--vurgu); text-underline-offset: .18em; }
+nav a { padding: .55rem .85rem; border: 1px solid transparent; text-decoration: none; font-weight: 700; border-radius: .35rem; }
+nav a[aria-current] { color: var(--ters); background: var(--vurgu); }
+nav a:not([aria-current]):hover { border-color: var(--kenar); }
+#durum { min-height: 1.6rem; margin-block: .35rem; color: var(--vurgu); font-weight: 650; }
+.bolum-baslik { margin: .3rem 0 1rem; }
+.ilan-yerlesim, .cift, .anket { display: grid; gap: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ilan-yerlesim { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); align-items: start; }
+.kart { background: var(--yuzey); border: 1px solid var(--kenar); border-radius: .65rem; padding: clamp(.8rem, 2.7vw, 1.55rem); min-width: 0; }
+.kontrol { background: var(--vurgulu-zemin); }
+.kontrol p { margin: 1rem 0 0; font-size: .95rem; }
+label, legend { font-weight: 650; }
+label { display: block; }
+input, textarea, select, button { font: inherit; font-size: max(1rem, 16px); color: inherit; min-width: 0; }
+input:not([type="checkbox"]), textarea, select { display: block; margin: .25rem 0 .8rem; width: 100%; padding: .55rem .65rem; background: var(--yuzey); border: 1px solid var(--kontrol-kenar); border-radius: .3rem; }
+.tema select { width: auto; margin: 0; padding: .35rem; }
+textarea { resize: vertical; }
+label:has(input[type="checkbox"]) { display: flex; align-items: flex-start; gap: .55rem; min-height: 28px; padding-block: .25rem; font-weight: 500; }
+input[type="checkbox"] { width: 1.125rem; height: 1.125rem; margin: .18rem 0 0; flex: none; accent-color: var(--vurgu); }
+button { border: 1px solid var(--vurgu); border-radius: .35rem; padding: .48rem .8rem; background: var(--yuzey); color: var(--vurgu); font-weight: 700; cursor: pointer; }
+button:not(:disabled):hover { box-shadow: 0 2px 0 var(--vurgu); }
+button:not(:disabled):active { transform: translateY(1px); box-shadow: none; }
+button:disabled { opacity: .65; cursor: default; }
+.birincil { background: var(--vurgu); color: var(--ters); }
+:focus-visible { outline: 3px solid var(--odak); outline-offset: 3px; }
+.eylemler { display: flex; flex-wrap: wrap; gap: .6rem; margin: .8rem 0; align-items: center; }
+.ornekler { border-top: 1px solid var(--kenar); margin-top: 1rem; padding-top: .8rem; }
+.sonuc { margin-top: 1rem; }
+.sonuc h3:not(:first-child) { margin-top: 1.2rem; }
+fieldset { min-width: 0; margin: .7rem 0; padding: .65rem; border: 1px solid var(--kenar); border-radius: .3rem; }
+.anket fieldset { margin: 0; }
+.satir { display: flex; flex-wrap: wrap; align-items: end; gap: .5rem; margin-block: .45rem; }
+.satir > div { flex: 1 1 9rem; min-width: 0; }
+.satir input, .satir button { margin: 0; }
+table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+th, td { padding: .55rem .3rem; border-bottom: 1px solid var(--kenar); text-align: left; vertical-align: top; }
+th { font-weight: 700; }
+ul { padding-inline-start: 1.3rem; }
+li + li { margin-top: .4rem; }
+.seviye { font-weight: 750; color: var(--uyari); }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
+.alt { justify-content: space-between; border-top: 1px solid var(--kenar); padding-block: 1rem; margin-top: 2rem; font-size: .9rem; }
+.alt p { margin: .2rem 0; }
+.alt button { flex: none; }
+.atla { position: absolute; inset: .4rem auto auto .4rem; padding: .7rem; background: var(--yuzey); transform: translateY(-200%); }
+.atla:focus { transform: none; }
+#yazdirma { display: none; }
+@media (max-width: 44rem) {
+  .ilan-yerlesim, .cift, .anket { grid-template-columns: minmax(0, 1fr); }
+  .alt { flex-wrap: wrap; }
+}
+@media (max-width: 24rem) {
+  .tema > span { display: none; }
+  .marka img { width: 32px; height: 32px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+@media print {
+  :root { color-scheme: light; --zemin: white; --yuzey: white; --metin: black; }
+  body.yazdir-ev > :not(#yazdirma) { display: none !important; }
+  body.yazdir-ev #yazdirma { display: block; }
+  nav, button, .alt, .atla, .tema, #durum { display: none; }
+}

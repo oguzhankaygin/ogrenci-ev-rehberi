@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "Öğrenci Ev Rehberi",
+  "short_name": "Ev Rehberi",
+  "description": "İlan kontrolü, ev arkadaşı uyumu ve ortak gider hesabı.",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#143f36",
+  "background_color": "#f6f4ec",
+  "icons": [
+    { "src": "./ikon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./ikon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "./ikon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

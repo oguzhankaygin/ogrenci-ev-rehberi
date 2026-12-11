@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="tr" data-type="software">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="theme-color" content="#143f36">
+  <title>Öğrenci Ev Rehberi</title>
+  <link rel="icon" href="./ikon.svg" type="image/svg+xml">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./stil.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a href="#icerik" class="atla">İçeriğe geç</a>
+  <header class="ust">
+    <div class="cerceve ust-ic">
+      <div class="marka"><img src="./ikon.svg" alt="" width="42" height="42"><span>Öğrenci Ev Rehberi</span></div>
+      <label class="tema"><span>Tema</span><select id="tema" aria-label="Tema"><option value="">Sistem</option><option value="acik">Açık</option><option value="koyu">Koyu</option></select></label>
+    </div>
+  </header>
+  <main class="cerceve" id="icerik" tabindex="-1">
+    <div class="giris">
+      <h1>Öğrenci Ev Rehberi</h1>
+      <p>İlanı kontrol et, ev arkadaşınla beklentilerini karşılaştır, ortak giderleri hesapla.</p>
+    </div>
+    <nav aria-label="Rehber bölümleri">
+      <a href="#ilan" aria-current="location">İlan kontrolü</a>
+      <a href="#uyum">Ev arkadaşı uyumu</a>
+      <a href="#gider">Gider paylaşımı</a>
+    </nav>
+    <p id="durum" role="status" aria-atomic="true"></p>
+    <section id="ilan" aria-labelledby="ilan-baslik">
+      <div class="bolum-baslik"><h2 id="ilan-baslik" tabindex="-1">İlan kontrolü</h2><p>İlanda yazanları, eksik bilgileri ve dikkat işaretlerini gör.</p></div>
+      <div class="ilan-yerlesim">
+        <form id="ilan-form" class="kart">
+          <label for="ilan-metin">İlan metni</label>
+          <textarea id="ilan-metin" rows="7" maxlength="100000" required placeholder="İlan açıklamasını buraya yapıştır."></textarea>
+          <label for="ortalama">Bölgedeki ortalama kira (TL, isteğe bağlı)</label>
+          <input id="ortalama" inputmode="decimal" maxlength="20" placeholder="Örn. 12.000">
+          <div class="eylemler"><button class="birincil">İlanı kontrol et</button></div>
+          <div class="ornekler">
+            <label for="ornek">Temsilî ilan seç</label>
+            <select id="ornek"><option value="sade">Ayrıntılı ilan</option><option value="isaretli">Dikkat işaretleri içeren ilan</option></select>
+            <button id="ornek-yukle" type="button">Örnek ilan yükle</button>
+          </div>
+        </form>
+        <aside class="kart kontrol">
+          <h3>Evi tutmadan önce</h3>
+          <div id="kontrol-listesi">
+            <label><input type="checkbox">Evi görmeden para gönderme.</label>
+            <label><input type="checkbox">Evi gez ve adresi doğrula.</label>
+            <label><input type="checkbox">İlan sahibinin evi kiralama yetkisini doğrula.</label>
+            <label><input type="checkbox">Kira, aidat ve faturaları ayrı ayrı sor.</label>
+            <label><input type="checkbox">Ödeme koşullarını ve yazılı sözleşmeyi birlikte gözden geçir.</label>
+          </div>
+          <p>Konut kirasında güvence bedeli üç aylık kirayı aşamaz. Güvence para ise kiracı, parayı kendi adına vadeli bir tasarruf hesabına yatırır. <a href="https://www.mevzuat.gov.tr/mevzuatmetin/1.5.6098.pdf" target="_blank" rel="noopener noreferrer">TBK m. 342</a></p>
+        </aside>
+      </div>
+      <div id="ilan-sonuc" class="kart sonuc" hidden></div>
+      <div id="ilan-claude" class="kart sonuc" hidden></div>
+    </section>
+    <section id="uyum" aria-labelledby="uyum-baslik" hidden>
+      <div class="bolum-baslik"><h2 id="uyum-baslik" tabindex="-1">Ev arkadaşı uyumu</h2><p>Her soruda tercihini ve senin için ne kadar önemli olduğunu seç.</p></div>
+      <form id="uyum-form" class="kart">
+        <div id="sorular" class="anket"></div>
+        <div class="eylemler"><button type="button" id="paylas" class="birincil">Kodumu paylaş</button></div>
+        <p class="ikincil">Kod, cevaplarını içerir. Yalnızca karşılaştırmak istediğin kişiyle paylaş.</p>
+        <label for="karsi-kod">Karşı tarafın kodu veya bağlantısı</label>
+        <input id="karsi-kod" maxlength="3000" autocapitalize="off" spellcheck="false">
+        <div class="eylemler"><button class="birincil">Cevapları karşılaştır</button></div>
+      </form>
+      <div id="uyum-sonuc" class="kart sonuc" hidden></div>
+      <div id="uyum-claude" class="kart sonuc" hidden></div>
+    </section>
+    <section id="gider" aria-labelledby="gider-baslik" hidden>
+      <div class="bolum-baslik"><h2 id="gider-baslik" tabindex="-1">Gider paylaşımı</h2><p>Aylık payları hesapla ve yapılan harcamaları dengele.</p></div>
+      <form id="kira-form" class="kart">
+        <div class="cift">
+          <div><label for="gider-kira">Aylık kira (TL)</label><input id="gider-kira" inputmode="decimal" maxlength="20" required></div>
+          <div><label for="yontem">Paylaşım yöntemi</label><select id="yontem"><option value="esit">Eşit</option><option value="oda">Oda alanına göre</option><option value="oran">Göreli ağırlığa göre</option></select></div>
+        </div>
+        <p id="yontem-ipucu" class="ikincil"></p>
+        <fieldset><legend>Faturalar</legend><div id="faturalar"></div><button type="button" id="fatura-ekle">Fatura ekle</button></fieldset>
+        <fieldset><legend>Kişiler</legend><div id="kisiler"></div><button type="button" id="kisi-ekle">Kişi ekle</button></fieldset>
+        <div class="eylemler"><button class="birincil">Payları hesapla</button></div>
+      </form>
+      <div id="kira-sonuc" class="kart sonuc" hidden></div>
+      <form id="harcama-form" class="kart sonuc">
+        <h3>Yapılan harcamalar</h3>
+        <p class="ikincil">Yukarıdaki kişi adlarını girince ödeyeni ve paya katılanları seçebilirsin.</p>
+        <div class="cift">
+          <div><label for="odeyen">Ödeyen</label><select id="odeyen" required></select></div>
+          <div><label for="harcama-tutar">Tutar (TL)</label><input id="harcama-tutar" inputmode="decimal" maxlength="20" required></div>
+        </div>
+        <fieldset><legend>Harcamayı paylaşanlar</legend><div id="paylasanlar"></div></fieldset>
+        <button class="birincil">Harcama ekle</button>
+        <div id="harcama-sonuc"></div>
+      </form>
+      <div class="eylemler"><button id="csv" type="button" disabled>CSV indir</button></div>
+    </section>
+    <div id="kopya-alani" class="kart sonuc" hidden>
+      <label for="elle-kopya">Elle kopyalamak için seçili metni kullan</label>
+      <textarea id="elle-kopya" rows="5" readonly></textarea>
+      <button id="kopya-kapat" type="button">Kapat</button>
+    </div>
+  </main>
+  <footer class="cerceve alt">
+    <div><p>Verilerin bu tarayıcıda saklanır. Claude’a aktarım yalnızca sen başlattığında gerçekleşir.</p>
+    <p>Para ve sözleşmeyle ilgili bilgiler hukuki tavsiye değildir.</p></div>
+    <button id="veri-sil" type="button">Verilerimi sil</button>
+  </footer>
+  <article id="yazdirma" aria-label="Yazdırılacak ev anlaşması"></article>
+</body>
+</html>

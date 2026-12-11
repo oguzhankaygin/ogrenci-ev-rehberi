@@ -1,0 +1,28 @@
+# Öğrenci Ev Rehberi
+
+Öğrencilerin kiralık ev ilanlarını incelemesine, potansiyel ev arkadaşlarıyla beklentilerini karşılaştırmasına ve ev giderlerini hesaplamasına yardımcı olan Türkçe, statik bir uygulama.
+
+## Kullanım
+
+1. **İlan kontrolü:** İlanı yapıştır veya iki temsilî ilandan birini yükle. Bölge ortalamasını biliyorsan TL cinsinden gir. Alanları, kısa kanıtları ve dikkat işaretlerini incele. Eksik bilgi sorularını kopyalayabilir ve evi gezerken kontrol listesini kullanabilirsin.
+2. **Ev arkadaşı uyumu:** Tercih ve önem düzeylerini işaretle. Paylaşım bağlantısını karşı tarafa gönder ve onun kodunu ya da bağlantısını kendi ekranına yapıştır. Karşılaştırmada ortak tercihler, görüşme konuları ve kesin kural çatışmaları ayrı gösterilir. Doldurulabilir anlaşma taslağını kopyalayabilir, Markdown olarak indirebilir veya yazdırabilirsin.
+3. **Gider paylaşımı:** Kira, faturalar ve kişileri gir. Toplam, seçimine göre eşit, oda alanıyla orantılı veya verdiğin göreli ağırlıklara göre bölünür. Gerçekleşen harcamalarda ödeyeni ve paylaşanları seç. CSV, hesaplanmış aylık payları, girilmiş harcamaları ve transferleri içerir.
+4. **Claude ile inceleme:** İstemi önce gözden geçir ve gerekirse kişisel bilgileri çıkar. Kısa istemi doğrudan açabilir, uzun istemi kopyalayıp kendi Claude hesabına yapıştırabilirsin. Dönen JSON metnini ilgili bölüme yapıştır.
+
+## Veriler ve sınırlamalar
+
+- İlan taslağı, kendi anket cevapların, kontrol listesi, tema ve gider kayıtları bu tarayıcıda saklanır. **Verilerimi sil** uygulamanın yerel kaydını ve açık sonuçları temizler. İndirdiğin veya paylaştığın kopyalar sende kalır.
+- Uygulama otomatik olarak ilan veya anket verisi aktarmaz. Paylaşım kodu şifreli değildir ve cevapları içerir. Üretilen bağlantı kodu `#?uyum=…` bölümünde taşır, böylece statik sunucuya giden istekte yer almaz. Açılışta bu bölüm temizlenir. Claude’a gönderim öğrencinin seçimine bağlıdır.
+- İlan alanları ve işaretler, bilinen Türkçe ifadelere göre çıkarılır. İfadeler atlanabilir veya yanlış yorumlanabilir. Para ve sözleşmeyle ilgili bilgiler hukuki tavsiye değildir. [TBK m. 342 metni](https://www.mevzuat.gov.tr/mevzuatmetin/1.5.6098.pdf).
+- Uyum yüzdesi seçilen seçeneklerin eşitliğine ve iki kişinin verdiği en yüksek önem düzeyine göre hesaplanır. Benzer seçeneklere kısmi puan verilmez. Cinsiyet tercihi yalnızca açık ilan ifadesi bulunduğunda aktarılır.
+- Aylık toplam kuruş olarak bölünür ve artan kuruşlar en büyük küsuratlı paylara, eşitlikte kişi sırasına göre dağıtılır. Harcamalar ve aylık pay hesabı ayrı tutulur. Arayüz harcamalarda ve kira hesabında 10 farklı kişiyi destekler. Harcama kayıtları kişi adını kaydedildiği haliyle saklar.
+- İlk başarılı açılışta servis çalışanı uygulama dosyalarını önbelleğe alır. Sonraki açılışlarda üç araç çevrimdışı çalışır. Claude ve dış kaynaklar internet bağlantısı gerektirir.
+- Bir ilan panosu, eşleştirme hesabı veya sunucu uygulaması bulunmaz.
+
+## Gerekli bilgiler
+
+- Çalıştırmak için modern bir tarayıcı yeterli. Yerel deneme için `python3 -m http.server 8000 --directory docs` komutundan sonra `http://localhost:8000/` adresini aç.
+- GitHub Pages ayarlarında yayın kaynağı olarak ilgili dalın `/docs` klasörünü seç. Uygulama göreli bağlantılar kullanır.
+- Test için Node.js 22 ile `npm test` çalıştır. Sözdizimi için `find docs tests -name '*.js' -exec node --check {} \;` çalıştır.
+- Yayınlanan uygulama dosyaları değiştiğinde `docs/sw.js` içindeki önbellek sürümünü ve gerektiğinde dosya listesini güncelle.
+- Lisans MIT, Orkestra katkıcıları.
