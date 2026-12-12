@@ -30,6 +30,7 @@
       <a href="#ilan" aria-current="location">İlan kontrolü</a>
       <a href="#uyum">Ev arkadaşı uyumu</a>
       <a href="#gider">Gider paylaşımı</a>
+      <a href="#maliyet">Gerçek maliyet</a>
     </nav>
     <p id="durum" role="status" aria-atomic="true"></p>
     <section id="ilan" aria-labelledby="ilan-baslik">
@@ -100,6 +101,21 @@
         <div id="harcama-sonuc"></div>
       </form>
       <div class="eylemler"><button id="csv" type="button" disabled>CSV indir</button></div>
+    </section>
+    <section id="maliyet" aria-labelledby="maliyet-baslik" hidden>
+      <div class="bolum-baslik">
+        <h2 id="maliyet-baslik" tabindex="-1">Gerçek maliyet</h2>
+        <p>İki ila dört evi kişi başı aylık tutara ve taşınırken gereken nakde göre karşılaştır.</p>
+      </div>
+      <form id="maliyet-form">
+        <p class="ikincil">Ulaşımı bir kişi, diğer tutarları tüm ev için gir. Ödenmeyen kalemlere 0 yaz. Boş tutarlar hesapta sıfır sayılır ve eksik olarak gösterilir.</p>
+        <div id="maliyet-secenekler" class="cift"></div>
+        <div class="eylemler">
+          <button type="button" id="maliyet-ekle">Seçenek ekle</button>
+          <button class="birincil">Maliyetleri karşılaştır</button>
+        </div>
+      </form>
+      <div id="maliyet-sonuc" class="kart sonuc" hidden></div>
     </section>
     <div id="kopya-alani" class="kart sonuc" hidden>
       <label for="elle-kopya">Elle kopyalamak için seçili metni kullan</label>

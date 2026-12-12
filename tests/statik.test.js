@@ -31,8 +31,8 @@ test('manifest, PNG boyutları ve servis çalışanı gerçek dosya ağacıyla t
       addEventListener: (ad, dinleyici) => { olaylar[ad] = dinleyici; },
     },
     caches: {
-      open: async ad => { assert.equal(ad, 'ogrenci-ev-rehberi-v2'); return onbellek; },
-      keys: async () => ['ogrenci-ev-rehberi-eski', 'ogrenci-ev-rehberi-v2', 'baska'],
+      open: async ad => { assert.equal(ad, 'ogrenci-ev-rehberi-v3'); return onbellek; },
+      keys: async () => ['ogrenci-ev-rehberi-v2', 'ogrenci-ev-rehberi-v3', 'baska'],
       delete: async ad => silinenler.push(ad),
     },
     fetch() { assert.fail('Önbellekteki sayfa ağ isteği gerektirmez.'); },
@@ -42,7 +42,7 @@ test('manifest, PNG boyutları ve servis çalışanı gerçek dosya ağacıyla t
   assert.deepEqual(kayit.map(ad => ad.slice(2)).sort(), dosyalar);
   olaylar.activate({ waitUntil: is => promise.push(is) });
   await promise.pop();
-  assert.deepEqual(silinenler, ['ogrenci-ev-rehberi-eski']);
+  assert.deepEqual(silinenler, ['ogrenci-ev-rehberi-v2']);
   olaylar.fetch({ request: { method: 'GET', mode: 'navigate', url: scope }, respondWith: is => promise.push(is) });
   assert.equal(await promise.pop(), scope + 'index.html');
   const manifest = JSON.parse(oku('manifest.webmanifest'));

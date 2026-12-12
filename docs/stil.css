@@ -124,3 +124,17 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
   body.yazdir-ev #yazdirma { display: block; }
   nav, button, .alt, .atla, .tema, #durum { display: none; }
 }
+
+#maliyet-form .kart .cift { gap: 0 .75rem; }
+#maliyet-form input:disabled { opacity: .65; }
+.maliyet-tablo, .maliyet-kartlar dd { font-variant-numeric: tabular-nums; }
+.maliyet-kartlar { display: none; }
+@media (max-width: 44rem) {
+  .maliyet-tablo { display: none; }
+  .maliyet-kartlar { display: grid; gap: 1rem; }
+  .maliyet-kartlar > div { border: 1px solid var(--kenar); border-radius: .35rem; padding: .75rem; }
+  .maliyet-kartlar h4 { margin: 0 0 .5rem; }
+  .maliyet-kartlar dl { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .5rem; }
+  .maliyet-kartlar dd { margin: 0; text-align: end; }
+  .maliyet-kartlar dt:nth-of-type(-n+3), .maliyet-kartlar dd:nth-of-type(-n+3) { font-weight: 700; }
+}

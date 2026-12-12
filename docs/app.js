@@ -1,3 +1,4 @@
+import { secenekOlustur, karsilastir, maliyetCsv, maliyetMarkdown } from './lib/maliyet.js';
 import { alanBilgileri, ilanCozumle, eksikBilgiler, dikkatIsaretleri, tutarTL } from './lib/ilan.js';
 import { sorular, onemler, cevapKodla, cevapCoz, uyumKarsilastir, evAnlasmasi } from './lib/uyum.js';
 import { kiraPaylas, borcDengele, kurus } from './lib/gider.js';
@@ -17,7 +18,9 @@ const dugme = (metin, eylem) => {
 };
 const durum = metin => { $('durum').textContent = metin; };
 const anahtar = 'ogrenci-ev-rehberi';
+const bosMaliyetSecenegi = () => ({ faturalar: {}, ulasim: {} });
 const bosVeri = () => ({
+  maliyetler: [bosMaliyetSecenegi(), bosMaliyetSecenegi()],
   metin: '', ortalama: '', kontrol: [], cevaplar: {}, tema: '',
   kira: '', yontem: 'esit', faturalar: [], kisiler: [{ ad: '' }, { ad: '' }], harcamalar: [],
 });
@@ -33,7 +36,7 @@ function sakla() {
 
 const para = new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' });
 const tl = miktar => para.format(miktar);
-const bolumler = ['ilan', 'uyum', 'gider'];
+const bolumler = ['ilan', 'uyum', 'gider', 'maliyet'];
 function bolumAc(id, odakla = false) {
   for (const bolum of bolumler) $(bolum).hidden = bolum !== id;
   for (const bag of document.querySelectorAll('nav a')) {
@@ -217,6 +220,10 @@ $('ilan-form').addEventListener('submit', olay => {
   sonuc.append(eleman('h3', 'İlan sahibine sorulacaklar'));
   if (sorulacaklar.length) sonuc.append(liste(sorulacaklar), dugme('Soruları kopyala', () => kopyala(sorulacaklar.join('\n'))));
   else sonuc.append(eleman('p', 'Kontrol edilen bütün başlıklarda bilgi bulundu.'));
+  const eylemler = eleman('div');
+  eylemler.className = 'eylemler';
+  eylemler.append(dugme('Bu ilanı maliyet karşılaştırmasına ekle', () => maliyeteIlanEkle(metin)));
+  sonuc.append(eylemler);
   sonuc.hidden = false;
   claudeArayuzu('ilan-claude', ilanIstemi(metin, { alanlar, sorulacaklar, isaretler }), 'ilan', metin);
   sakla();
@@ -450,6 +457,237 @@ function temaUygula() {
   else delete document.documentElement.dataset.tema;
 }
 $('tema').addEventListener('change', () => { veri.tema = $('tema').value; temaUygula(); sakla(); });
+function maliyetSonucunuGizle() {
+  $('maliyet-sonuc').hidden = true;
+  $('maliyet-sonuc').replaceChildren();
+}
+
+function maliyetDegisti() {
+  maliyetSonucunuGizle();
+  sakla();
+}
+
+function maliyetAlani(id, baslik, hedef, anahtar, { tur = 'input', mod = 'decimal' } = {}) {
+  const grup = eleman('div');
+  const etiket = eleman('label', baslik);
+  etiket.htmlFor = id;
+  const girdi = eleman(tur);
+  girdi.id = id;
+  if (tur === 'textarea') {
+    girdi.rows = 3;
+    girdi.maxLength = 100_000;
+  } else {
+    girdi.inputMode = mod;
+    girdi.maxLength = mod === 'text' ? 60 : 20;
+  }
+  girdi.value = hedef[anahtar] ?? '';
+  girdi.addEventListener('input', () => {
+    hedef[anahtar] = girdi.value;
+    maliyetDegisti();
+  });
+  grup.append(etiket, girdi);
+  return grup;
+}
+
+function maliyetGrubu(baslik, alanlar) {
+  const grup = eleman('fieldset');
+  const satirlar = eleman('div');
+  satirlar.className = 'cift';
+  satirlar.append(...alanlar);
+  grup.append(eleman('legend', baslik), satirlar);
+  return grup;
+}
+
+function maliyetSecenekleriniCiz() {
+  $('maliyet-secenekler').replaceChildren(...veri.maliyetler.map((secenek, i) => {
+    const kart = eleman('div');
+    kart.className = 'kart';
+    const alan = (hedef, anahtar, baslik, ayar) => maliyetAlani(`maliyet-${i}-${anahtar}`, baslik, hedef, anahtar, ayar);
+    const ad = `Seçenek ${i + 1}`;
+    const baslik = eleman('h3', ad);
+    baslik.id = `maliyet-sec-${i}`;
+    baslik.tabIndex = -1;
+    kart.setAttribute('role', 'group');
+    kart.setAttribute('aria-labelledby', baslik.id);
+
+    const ilan = alan(secenek, 'ilanMetni', 'İlan metni', { tur: 'textarea' });
+    const doldur = dugme('İlandan doldur', () => {
+      if (!secenek.ilanMetni?.trim()) {
+        durum(`${ad} için ilan metnini gir.`);
+        $(`maliyet-${i}-ilanMetni`).focus();
+        return;
+      }
+      const yeni = secenekOlustur(secenek);
+      const doldurulan = ['kira', 'aidat', 'depozito', 'komisyon', 'faturalarDahil', 'yuruyerek']
+        .filter(anahtar => yeni[anahtar] !== undefined && yeni[anahtar] !== secenek[anahtar]).length;
+      veri.maliyetler[i] = yeni;
+      maliyetSecenekleriniCiz();
+      maliyetDegisti();
+      $(doldur.id).focus();
+      durum(doldurulan ? `${ad} için ilandan ${doldurulan} alan dolduruldu.` : 'İlandan doldurulabilecek boş alan bulunamadı.');
+    });
+    doldur.id = `maliyet-doldur-${i}`;
+    const eylemler = eleman('div');
+    eylemler.className = 'eylemler';
+    eylemler.append(doldur);
+    if (veri.maliyetler.length > 2) {
+      eylemler.append(dugme(`${ad} sil`, () => {
+        veri.maliyetler.splice(i, 1);
+        maliyetSecenekleriniCiz();
+        maliyetDegisti();
+        $('maliyet-ekle').focus();
+        durum(`${ad} silindi.`);
+      }));
+    }
+
+    const ev = maliyetGrubu('Ev giderleri ve paylaşım', [
+      alan(secenek, 'kira', 'Aylık kira (TL)'), alan(secenek, 'aidat', 'Aylık aidat (TL)'),
+      alan(secenek, 'depozito', 'Depozito (TL veya 2 kira gibi)', { mod: 'text' }),
+      alan(secenek, 'komisyon', 'Komisyon (TL veya 1 kira gibi)', { mod: 'text' }),
+      alan(secenek, 'kurulum', 'Eşya ve taşınma (TL)'),
+      alan(secenek, 'kisiSayisi', 'Kişi sayısı', { mod: 'numeric' }),
+      alan(secenek, 'kalinacakAy', 'Kalınacak ay (varsayılan 12)', { mod: 'numeric' }),
+    ]);
+    const faturalar = maliyetGrubu('Aylık faturalar', [
+      alan(secenek.faturalar, 'elektrik', 'Elektrik (TL)'), alan(secenek.faturalar, 'dogalgaz', 'Doğalgaz (TL)'),
+      alan(secenek.faturalar, 'su', 'Su (TL)'), alan(secenek.faturalar, 'internet', 'İnternet (TL)'),
+    ]);
+    const faturaEtiketi = eleman('label');
+    const dahil = eleman('input');
+    dahil.type = 'checkbox';
+    dahil.checked = secenek.faturalarDahil === true;
+    faturaEtiketi.append(dahil, eleman('span', 'Bütün faturalar kiraya dahil'));
+    const faturaAlanlari = [...faturalar.querySelectorAll('input')];
+    const faturaAlanlariniAyarla = () => faturaAlanlari.forEach(girdi => { girdi.disabled = dahil.checked; });
+    faturaAlanlariniAyarla();
+    dahil.addEventListener('change', () => {
+      secenek.faturalarDahil = dahil.checked;
+      faturaAlanlariniAyarla();
+      maliyetDegisti();
+    });
+    faturalar.insertBefore(faturaEtiketi, faturalar.lastElementChild);
+
+    const ulasim = maliyetGrubu('Kişi başı ulaşım', [
+      alan(secenek.ulasim, 'aylikKart_tl', 'Aylık kart (TL)'),
+      alan(secenek.ulasim, 'gunluk_tl', 'Günlük toplam (TL)'),
+      alan(secenek.ulasim, 'gunSayisi', 'Aylık yolculuk günü', { mod: 'numeric' }),
+    ]);
+    const yurumeEtiketi = eleman('label');
+    const yurume = eleman('input');
+    yurume.type = 'checkbox';
+    yurume.checked = secenek.yuruyerek === true;
+    yurumeEtiketi.append(yurume, eleman('span', 'Ulaşım yok (yürüyerek)'));
+    const ulasimAlanlari = [...ulasim.querySelectorAll('input')];
+    const ulasimAlanlariniAyarla = () => ulasimAlanlari.forEach(girdi => { girdi.disabled = yurume.checked; });
+    ulasimAlanlariniAyarla();
+    yurume.addEventListener('change', () => {
+      secenek.yuruyerek = yurume.checked;
+      ulasimAlanlariniAyarla();
+      maliyetDegisti();
+    });
+    ulasim.insertBefore(yurumeEtiketi, ulasim.lastElementChild);
+    kart.append(baslik, alan(secenek, 'ad', 'Seçenek adı', { mod: 'text' }), ilan, eylemler, ev, faturalar, ulasim);
+    return kart;
+  }));
+  $('maliyet-ekle').disabled = veri.maliyetler.length >= 4;
+}
+
+$('maliyet-ekle').addEventListener('click', () => {
+  if (veri.maliyetler.length >= 4) return;
+  const i = veri.maliyetler.push(bosMaliyetSecenegi()) - 1;
+  maliyetSecenekleriniCiz();
+  maliyetDegisti();
+  $(`maliyet-${i}-ad`).focus();
+});
+
+function maliyeteIlanEkle(metin) {
+  let i = veri.maliyetler.findIndex(({ faturalar, ulasim, ...alanlar }) =>
+    [...Object.values(alanlar), ...Object.values(faturalar), ...Object.values(ulasim)]
+      .every(deger => deger == null || deger === ''));
+  if (i < 0) i = veri.maliyetler.length;
+  if (i >= 4) {
+    durum('Dört seçenek dolu. Yeni ilan için Gerçek maliyet bölümünden bir seçenek sil.');
+    return;
+  }
+  veri.maliyetler[i] = secenekOlustur({ ilanMetni: metin.slice(0, 100_000) });
+  maliyetSecenekleriniCiz();
+  maliyetDegisti();
+  history.pushState(null, '', '#maliyet');
+  bolumAc('maliyet');
+  $(`maliyet-sec-${i}`).focus();
+  durum(`İlan, Seçenek ${i + 1} olarak eklendi.`);
+}
+
+const maliyetSatirlari = [
+  ['Kişi başı aylık toplam', s => tl(s.toplamKurus / 100)],
+  ['En düşük hesaplanan tutara fark', s => tl(s.farkKurus / 100)],
+  ['Kişi başı başlangıç nakdi', s => tl(s.baslangicNakdi / 100)],
+  ['Etiket kirası', s => s.etiketKirasi === null ? 'Eksik' : tl(s.etiketKirasi / 100)],
+  ['Kira payı', s => tl(s.kalemler.kira / 100)],
+  ['Aidat payı', s => tl(s.kalemler.aidat / 100)],
+  ['Fatura payı', s => s.faturaNotu ? `${tl(0)} (dahil)` : tl(s.kalemler.faturalar / 100)],
+  ['Ulaşım', s => s.ulasimNotu ? `${tl(0)} (${s.ulasimNotu})` : tl(s.kalemler.ulasim / 100)],
+  ['Komisyon ve kurulum payı', s => `${tl(s.kalemler.tekSeferlikler / 100)} (${s.kalinacakAy} aya bölündü)${s.komisyonNotu ? ` · ${s.komisyonNotu}` : ''}`],
+  ['Depozito payı (geri alınacak bağlanan para)', s => tl(s.depozito / 100)],
+];
+
+$('maliyet-form').addEventListener('submit', olay => {
+  olay.preventDefault();
+  let sonuc;
+  try {
+    sonuc = karsilastir(veri.maliyetler);
+  } catch (hata) {
+    durum(hata.message);
+    return;
+  }
+  const hedef = $('maliyet-sonuc');
+  const baslik = eleman('h3', 'Maliyet karşılaştırması');
+  baslik.tabIndex = -1;
+  const secenekBasligi = s => s.eksikKritik ? `${s.ad} (eksik)` : s.ad;
+  const masaustu = tablo(['Kalem', ...sonuc.liste.map(secenekBasligi)],
+    maliyetSatirlari.map(([ad, deger]) => [ad, ...sonuc.liste.map(deger)]));
+  masaustu.className = 'maliyet-tablo';
+  for (const satir of masaustu.tBodies[0].rows) {
+    const baslik = eleman('th', satir.cells[0].textContent);
+    baslik.scope = 'row';
+    satir.cells[0].replaceWith(baslik);
+  }
+  const mobil = eleman('div');
+  mobil.className = 'maliyet-kartlar';
+  for (const s of sonuc.liste) {
+    const grup = eleman('div');
+    const kalemler = eleman('dl');
+    for (const [ad, deger] of maliyetSatirlari) kalemler.append(eleman('dt', ad), eleman('dd', deger(s)));
+    grup.append(eleman('h4', secenekBasligi(s)), kalemler);
+    mobil.append(grup);
+  }
+  hedef.replaceChildren(baslik);
+  if (!sonuc.siralamaKesin) {
+    hedef.append(eleman('p', 'Maliyet sıralaması kesin değil.'), liste(sonuc.siralamaAciklamalari));
+  } else if (sonuc.etiketGercekFarkli) {
+    hedef.append(eleman('p', 'En düşük etiket kirası ile en düşük gerçek aylık maliyet farklı evlerde.'));
+  }
+  hedef.append(masaustu, mobil);
+  if (sonuc.eksikKalemler.length) {
+    hedef.append(liste(sonuc.eksikKalemler));
+  }
+  const bilgiNotlari = sonuc.liste.flatMap(s => [s.sureNotu, s.depozitoNotu === 'Depozito girilmedi.' && s.depozitoNotu]
+    .filter(Boolean).map(not => `${s.ad} · ${not}`));
+  if (bilgiNotlari.length) hedef.append(liste(bilgiNotlari));
+  const eylemler = eleman('div');
+  eylemler.className = 'eylemler';
+  eylemler.append(
+    dugme('CSV kopyala', () => kopyala(maliyetCsv(sonuc))),
+    dugme('CSV indir', () => indir('gercek-aylik-maliyet.csv', maliyetCsv(sonuc), 'text/csv;charset=utf-8')),
+    dugme('Markdown kopyala', () => kopyala(maliyetMarkdown(sonuc))),
+    dugme('Markdown indir', () => indir('gercek-aylik-maliyet.md', maliyetMarkdown(sonuc), 'text/markdown;charset=utf-8')),
+  );
+  hedef.append(eylemler);
+  hedef.hidden = false;
+  baslik.focus();
+  durum('Maliyet karşılaştırması hazır.');
+});
+
 function arayuzuDoldur() {
   $('tema').value = veri.tema;
   temaUygula();
@@ -462,13 +700,14 @@ function arayuzuDoldur() {
   giderSatirlari();
   harcamaKisileri();
   harcamalariCiz();
+  maliyetSecenekleriniCiz();
 }
 $('veri-sil').addEventListener('click', () => {
   if (!confirm('Bu tarayıcıdaki rehber verileri silinsin mi?')) return;
   try { localStorage.removeItem(anahtar); }
   catch { durum('Tarayıcı depolaması silinemedi.'); return; }
   veri = bosVeri();
-  ilanSonucunuGizle(); uyumSonucunuGizle(); kiraSonucunuGizle();
+  ilanSonucunuGizle(); uyumSonucunuGizle(); kiraSonucunuGizle(); maliyetSonucunuGizle();
   $('karsi-kod').value = $('harcama-tutar').value = $('elle-kopya').value = '';
   $('kopya-alani').hidden = true;
   arayuzuDoldur();
