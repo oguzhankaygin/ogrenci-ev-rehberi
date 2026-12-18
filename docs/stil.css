@@ -80,6 +80,8 @@ textarea { resize: vertical; }
 label:has(input[type="checkbox"]) { display: flex; align-items: flex-start; gap: .55rem; min-height: 28px; padding-block: .25rem; font-weight: 500; }
 input[type="checkbox"] { width: 1.125rem; height: 1.125rem; margin: .18rem 0 0; flex: none; accent-color: var(--vurgu); }
 button { border: 1px solid var(--vurgu); border-radius: .35rem; padding: .48rem .8rem; background: var(--yuzey); color: var(--vurgu); font-weight: 700; cursor: pointer; }
+a.dugme { display: inline-flex; align-items: center; min-height: 44px; border: 1px solid var(--vurgu); border-radius: .35rem; padding: .48rem .8rem; background: var(--yuzey); color: var(--vurgu); font-weight: 700; text-decoration: none; }
+a.dugme:hover { box-shadow: 0 2px 0 var(--vurgu); }
 button:not(:disabled):hover { box-shadow: 0 2px 0 var(--vurgu); }
 button:not(:disabled):active { transform: translateY(1px); box-shadow: none; }
 button:disabled { opacity: .65; cursor: default; }
@@ -122,7 +124,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
   :root { color-scheme: light; --zemin: white; --yuzey: white; --metin: black; }
   body.yazdir-ev > :not(#yazdirma) { display: none !important; }
   body.yazdir-ev #yazdirma { display: block; }
-  nav, button, .alt, .atla, .tema, #durum { display: none; }
+  nav, button, a.dugme, .alt, .atla, .tema, #durum { display: none; }
 }
 
 #maliyet-form .kart .cift { gap: 0 .75rem; }

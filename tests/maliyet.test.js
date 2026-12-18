@@ -177,3 +177,15 @@ test('100 KB yapıştırılan metni ısınmadan sonra 200 ms altında ön doldur
     assert.ok(sure < 200, `${JSON.stringify(ilanMetni.slice(0, 6))}: ${sure.toFixed(1)} ms`);
   }
 });
+
+test('Kampüs Cebim aktarımı: barınma ve ulaşım kalemleri', async () => {
+  const { butceKalemleri, kampusCebimBaglantisi } = await import('../docs/lib/butce-aktar.js');
+  const s = { kalemler: { kira: 500000, aidat: 50000, faturalar: 60000, tekSeferlikler: 15050, ulasim: 90000 } };
+  assert.deepEqual(butceKalemleri(s), [['Barınma (Öğrenci Ev Rehberi)', 6251, 'Barınma'], ['Ulaşım (Öğrenci Ev Rehberi)', 900, 'Ulaşım']]);
+  const p = new URLSearchParams(new URL(kampusCebimBaglantisi(s)).hash.slice(2));
+  assert.equal(p.get('gider'), '1');
+  assert.deepEqual(p.getAll('tutar'), ['6251', '900']);
+  assert.deepEqual(p.getAll('kategori'), ['Barınma', 'Ulaşım']);
+  assert.deepEqual(butceKalemleri({ kalemler: { ...s.kalemler, ulasim: 0 } }).length, 1);
+  assert.equal(kampusCebimBaglantisi({ kalemler: { kira: 0, aidat: 0, faturalar: 0, tekSeferlikler: 0, ulasim: 0 } }), null);
+});

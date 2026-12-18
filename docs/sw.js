@@ -1,9 +1,9 @@
 const UYGULAMA = 'ogrenci-ev-rehberi-';
-const ONBELLEK = 'ogrenci-ev-rehberi-v3';
+const ONBELLEK = 'ogrenci-ev-rehberi-v4';
 const DOSYALAR = [
   './index.html', './stil.css', './app.js', './manifest.webmanifest', './sw.js',
   './ikon.svg', './ikon-192.png', './ikon-512.png',
-  './lib/ilan.js', './lib/uyum.js', './lib/gider.js', './lib/claude.js', './lib/maliyet.js',
+  './lib/ilan.js', './lib/uyum.js', './lib/gider.js', './lib/claude.js', './lib/maliyet.js', './lib/butce-aktar.js',
 ];
 const kapsam = self.registration.scope;
 const giris = new URL('./index.html', kapsam).href;

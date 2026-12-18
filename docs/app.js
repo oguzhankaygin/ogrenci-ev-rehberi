@@ -1,4 +1,5 @@
 import { secenekOlustur, karsilastir, maliyetCsv, maliyetMarkdown } from './lib/maliyet.js';
+import { kampusCebimBaglantisi } from './lib/butce-aktar.js';
 import { alanBilgileri, ilanCozumle, eksikBilgiler, dikkatIsaretleri, tutarTL } from './lib/ilan.js';
 import { sorular, onemler, cevapKodla, cevapCoz, uyumKarsilastir, evAnlasmasi } from './lib/uyum.js';
 import { kiraPaylas, borcDengele, kurus } from './lib/gider.js';
@@ -683,6 +684,22 @@ $('maliyet-form').addEventListener('submit', olay => {
     dugme('Markdown indir', () => indir('gercek-aylik-maliyet.md', maliyetMarkdown(sonuc), 'text/markdown;charset=utf-8')),
   );
   hedef.append(eylemler);
+  const cebim = eleman('div');
+  cebim.className = 'eylemler';
+  for (const s of sonuc.liste) {
+    const adres = kampusCebimBaglantisi(s);
+    if (!adres) continue;
+    const bag = eleman('a', `Bütçeme ekle: ${s.ad}`);
+    bag.className = 'dugme';
+    bag.href = adres;
+    bag.target = '_blank';
+    bag.rel = 'noopener';
+    cebim.append(bag);
+  }
+  if (cebim.childElementCount) {
+    hedef.append(eleman('h4', 'Kampüs Cebim’e aktar'), cebim,
+      eleman('p', 'Seçtiğin evin kişi başı kira, aidat, fatura ve komisyon payını “Barınma”, ulaşımı “Ulaşım” gideri olarak ekler. Başka bir evi eklersen aynı kalemler güncellenir. Bağlantıya yalnızca tutarlar girer; ilan ve ev adı girmez. Depozito geri alınacak para olduğu için eklenmez.'));
+  }
   hedef.hidden = false;
   baslik.focus();
   durum('Maliyet karşılaştırması hazır.');
